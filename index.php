@@ -1,20 +1,26 @@
 <?php
 session_start();
 require_once 'pdo.php';
-    if($_POST){
-        $_email = $_POST['email'];
-        $pw = $_POST['password'];
-        $user = $pdo->query("SELECT * FROM users WHERE email = '$_email' AND password = '$pw'")->fetch();
-        if($user){  
+
+$message = "";
+
+if ($_POST) {
+    $email = trim($_POST['email'] ?? '');
+    $pw = trim($_POST['password'] ?? '');
+
+    if (empty($email) || empty($pw)) {
+        $message = "Veuillez remplir tous les champs et réessayer.";
+    } else {
+        $user = $pdo->query("SELECT * FROM users WHERE email = '$email' AND password = '$pw'")->fetch();
+        if ($user) {
             $_SESSION['user_id'] = $user['id'];
             header('Location: page.php');
             exit;
+        } else {
+            $message = "Email ou mot de passe incorrect. Veuillez réessayer.";
         }
-
-        
-        
     }
-
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -151,6 +157,17 @@ require_once 'pdo.php';
             margin-bottom: 1.8rem;
         }
 
+        .error-msg {
+            background: rgba(225, 6, 0, 0.16);
+            border: 1px solid var(--f1-red);
+            border-left: 4px solid var(--f1-red);
+            color: #FF807A;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+
         .form-group {
             margin-bottom: 1.25rem;
         }
@@ -235,15 +252,20 @@ require_once 'pdo.php';
             <div class="auth-tag">Pit Stop Access</div>
             <h2>Connexion</h2>
             <p class="subtitle">Connectez-vous pour réserver ou publier un trajet.</p>
-            <form method="POST" action="index.php">
+
+            <?php if ($message) { ?>
+                <div class="error-msg"><?php echo $message; ?></div>
+            <?php } ?>
+
+            <form method="POST" action="index.php" novalidate>
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="ahmed@example.com" required>
+                    <input type="email" id="email" name="email" placeholder="ahmed@example.com" value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="password">Mot de passe</label>
-                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                    <input type="password" id="password" name="password" placeholder="••••••••">
                 </div>
 
                 <button type="submit" class="btn-red">Se connecter</button>
