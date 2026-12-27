@@ -90,6 +90,8 @@ Ce projet a été réalisé avec un code PHP procédural simple et direct (requ�
 - L'échappement des sorties HTML (`htmlspecialchars`).
 
 ---
+![digrame](Untitled Diagram.drawio (1).png)
+![use case](Untitled Diagram.drawio.png)
 
 ## Auteur
 
