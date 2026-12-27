@@ -1,339 +1,99 @@
-# GO
-# GO
-<?php
-session_start();
-$user_id = $_SESSION['user_id'];
-echo $user_id;
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CovoitGo — F1 Edition</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Outfit:wght@400;600;800&display=swap');
+# CovoitGo — F1 Edition #1
 
-        :root {
-            --rb-navy: #0B1020;
-            --rb-navy-light: #131B36;
-            --rb-card: #162040;
-            --f1-red: #E10600;
-            --f1-red-hover: #FF1E14;
-            --rb-yellow: #FFD700;
-            --text-white: #F8FAFC;
-            --text-muted: #94A3B8;
-            --border-color: rgba(255, 255, 255, 0.09);
-        }
+Application web de covoiturage entre les villes du Maroc (Safi, Casablanca, Marrakech, Rabat, Agadir...), développée en **PHP procédural (PDO)** et **MySQL**, avec une interface inspirée du thème **Red Bull Racing F1** et une page d'avis intégrant une animation interactive 60fps de la **RB19** (Max Verstappen).
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+---
 
-        body {
-            background-color: var(--rb-navy);
-            background-image:
-                radial-gradient(circle at 85% 10%, rgba(225, 6, 0, 0.16) 0%, transparent 40%),
-                radial-gradient(circle at 10% 80%, rgba(255, 215, 0, 0.08) 0%, transparent 35%);
-            color: var(--text-white);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+## Fonctionnalités
 
-        /* Navbar */
-        .navbar {
-            background: rgba(11, 16, 32, 0.94);
-            backdrop-filter: blur(12px);
-            border-bottom: 3px solid var(--f1-red);
-            padding: 1rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+### Authentification & Sessions
+- Connexion (`index.php`) avec vérification côté serveur (champs vides, espaces et identifiants) et gestion de session (`$_SESSION['user_id']`).
+- Inscription (`register.php`) et déconnexion.
 
-        .logo {
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: 1.9rem;
-            font-weight: 700;
-            font-style: italic;
-            color: #fff;
-            text-decoration: none;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .logo span { color: var(--rb-yellow); }
-        .logo .f1-num {
-            background: var(--f1-red);
-            color: #fff;
-            font-size: 0.72rem;
-            padding: 2px 7px;
-            border-radius: 4px;
-            margin-left: 6px;
-            vertical-align: super;
-            font-style: normal;
-        }
+### Espace Conducteur
+- Publication d'un nouveau trajet (`reservation.php`).
+- Affichage de son trajet publié sur la page principale (`page.php`).
+- Modification (`modification.php`) et suppression directe du trajet.
 
-        .nav-links { display: flex; gap: 1.2rem; align-items: center; }
-        .nav-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            transition: color 0.2s;
-        }
-        .nav-links a:hover { color: #fff; }
+### Espace Passager & Recherche
+- Consultation de la grille des trajets disponibles avec compteur dynamique.
+- Recherche multicritères via `GET` et `LIKE` (ville de départ, ville d'arrivée et date).
+- Réservation d'une place avec décrémentation automatique de `available_seats`.
+- Confirmation de la réservation (`statuss` passe de `en_attente` à `confirme`).
+- Annulation de la réservation avec remise à jour automatique des places disponibles.
 
-        /* Buttons */
-        .btn {
-            display: inline-block;
-            padding: 0.65rem 1.35rem;
-            border: none;
-            cursor: pointer;
-            font-family: 'Chakra Petch', sans-serif;
-            font-weight: 700;
-            font-style: italic;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            font-size: 0.9rem;
-            text-decoration: none;
-            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-            transition: transform 0.2s, background 0.2s;
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-red { background: var(--f1-red); color: #fff !important; }
-        .btn-red:hover { background: var(--f1-red-hover); }
-        .btn-yellow { background: var(--rb-yellow); color: #0B1020 !important; }
+### Avis & Animation RB19 (`review.php`)
+- Ajout d'un avis lié au trajet du passager (`trip_id` et `passenger_id`) avec une note de **1 à 5** et un commentaire.
+- Affichage dynamique des avis enregistrés dans la base de données avec jointure sur les trajets (`departure_city ▸ arrival_city`).
+- **Animation interactive Canvas 60fps de la RB19 (#1)** avec télémétrie en direct (vitesse, rapport, RPM LEDs, throttle/brake, distance), **DRS Boost**, **freinage** (disques incandescents et feu ERS), **Aero Flow**, choix des gommes (**Soft / Medium / Hard**), étincelles du fond plat et synthèse sonore **V6** optionnelle (Web Audio API).
 
-        /* Hero */
-        .hero { padding: 4rem 5% 5rem; text-align: center; }
-        .hero-tag {
-            display: inline-block;
-            background: rgba(255, 215, 0, 0.12);
-            border: 1px solid var(--rb-yellow);
-            color: var(--rb-yellow);
-            font-family: 'Chakra Petch', sans-serif;
-            font-weight: 700;
-            font-size: 0.8rem;
-            padding: 0.3rem 1rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 1rem;
-        }
-        .hero h1 {
-            font-family: 'Chakra Petch', sans-serif;
-            font-size: clamp(2.2rem, 5vw, 3.8rem);
-            font-style: italic;
-            font-weight: 700;
-            text-transform: uppercase;
-            line-height: 1.05;
-            margin-bottom: 0.8rem;
-        }
-        .hero h1 span { color: var(--f1-red); }
-        .hero p { color: var(--text-muted); font-size: 1.05rem; max-width: 600px; margin: 0 auto; }
+---
 
-        /* Search Bar */
-        .search-box {
-            max-width: 980px;
-            margin: -2rem auto 3rem;
-            background: var(--rb-navy-light);
-            border: 1px solid var(--border-color);
-            border-left: 4px solid var(--rb-yellow);
-            padding: 1rem;
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr auto;
-            gap: 0.8rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
-        }
-        .search-box input {
-            background: var(--rb-navy);
-            border: 1px solid var(--border-color);
-            color: #fff;
-            padding: 0.8rem 1rem;
-            font-size: 0.95rem;
-            outline: none;
-        }
-        .search-box input:focus { border-color: var(--rb-yellow); }
+## Technologies utilisées
 
-        /* Container & Cards */
-        .container { max-width: 1180px; margin: 0 auto 4rem; padding: 0 5%; flex: 1; width: 100%; }
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.8rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0.8rem;
-        }
-        .section-header h2 {
-            font-family: 'Chakra Petch', sans-serif;
-            font-style: italic;
-            font-size: 1.6rem;
-            text-transform: uppercase;
-        }
-        .badge-count {
-            background: var(--f1-red);
-            color: #fff;
-            font-family: 'Chakra Petch', sans-serif;
-            font-weight: 700;
-            padding: 0.25rem 0.85rem;
-            font-size: 0.85rem;
-            clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-        }
+- **Frontend :** HTML5, CSS3 (design responsive, polices *Chakra Petch* & *Outfit*), JavaScript (Canvas 2D & Web Audio API)
+- **Backend :** PHP (procédural) avec PDO
+- **Base de données :** MySQL (`GO`)
 
-        .trips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.5rem; }
-        .trip-card {
-            background: var(--rb-card);
-            border: 1px solid var(--border-color);
-            border-top: 3px solid var(--rb-yellow);
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.25s, border-color 0.25s;
-        }
-        .trip-card:hover {
-            transform: translateY(-5px);
-            border-top-color: var(--f1-red);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.45);
-        }
-        .trip-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.2rem; }
-        .route { font-family: 'Chakra Petch', sans-serif; font-size: 1.2rem; font-weight: 700; font-style: italic; text-transform: uppercase; }
-        .route .arrow { color: var(--f1-red); margin: 0 6px; }
-        .price { font-family: 'Chakra Petch', sans-serif; font-size: 1.45rem; font-weight: 700; color: var(--rb-yellow); }
-        .price span { font-size: 0.8rem; color: var(--text-muted); }
+---
 
-        .trip-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.4rem; }
-        .meta-pill {
-            background: var(--rb-navy);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 0.3rem 0.7rem;
-            font-size: 0.82rem;
-            font-weight: 600;
-        }
+## Structure du projet
 
-        .trip-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border-color);
-        }
-        .driver { display: flex; align-items: center; gap: 0.7rem; }
-        .avatar {
-            width: 38px;
-            height: 38px;
-            background: linear-gradient(135deg, var(--f1-red), #990400);
-            color: #fff;
-            font-family: 'Chakra Petch', sans-serif;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-        }
-        .driver-name { font-weight: 700; font-size: 0.92rem; }
-        .driver-role { font-size: 0.74rem; color: var(--rb-yellow); text-transform: uppercase; }
+```text
+├── index.php          # Page de connexion
+├── register.php       # Création de compte
+├── page.php           # Grille des trajets, recherche, actions conducteur & passager
+├── reservation.php    # Ajout d'un trajet (conducteur)
+├── modification.php   # Modification d'un trajet (conducteur)
+├── review.php         # Avis liés aux trajets + animation RB19
+├── pdo.php            # Connexion PDO à la base de données GO
+└── README.md
+```
 
-        footer {
-            text-align: center;
-            padding: 1.8rem 5%;
-            border-top: 1px solid var(--border-color);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: auto;
-        }
+---
 
-        @media (max-width: 768px) {
-            .search-box { grid-template-columns: 1fr; margin: -1.5rem 5% 2.5rem; }
-        }
-    </style>
-</head>
-<body>
+## Base de données (`GO`)
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <a href="index.php" class="logo">Covoit<span>Go</span><span class="f1-num">#1</span></a>
-        <div class="nav-links">
-            <a href="index.php">Trajets</a>
-            <a href="login.php">Connexion</a>
-            <a href="register.php" class="btn btn-red">Inscription</a>
-        </div>
-    </nav>
+L'application s'appuie sur 4 tables relationnelles :
 
-    <!-- Hero -->
-    <section class="hero">
-        <div class="hero-tag">Fast • Reliable • Morocco</div>
-        <h1>Partez en pole position avec <span>CovoitGo</span></h1>
-        <p>Trouvez un trajet rapide et économique entre Safi, Casablanca, Marrakech, Rabat et Agadir.</p>
-    </section>
+| Table | Colonnes principales |
+| :--- | :--- |
+| `users` | `id`, `email`, `password` |
+| `trips` | `id`, `driver_id`, `departure_city`, `arrival_city`, `trip_date`, `trip_time`, `price`, `available_seats` |
+| `reservations` | `trip_id`, `passenger_id`, `seats_reserved`, `statuss` (`en_attente` / `confirme`), `created_at` |
+| `reviews` | `id`, `trip_id`, `passenger_id`, `rating`, `comment`, `created_at` |
 
-    <!-- Search Bar -->
-    <form class="search-box" method="GET" action="index.php">
-        <input type="text" name="departure" placeholder="Départ (ex: Safi)">
-        <input type="text" name="arrival" placeholder="Arrivée (ex: Casablanca)">
-        <input type="date" name="date">
-        <button type="submit" class="btn btn-red">Rechercher</button>
-    </form>
+---
 
-    <!-- Trips Grid -->
-    <main class="container">
-        <div class="section-header">
-            <h2>Grille des trajets</h2>
-            <?php
-            require_once 'pdo.php';
-            $countj = $pdo->query("SELECT COUNT(*) FROM trips")->fetchcolumn();
-            echo"<span class='badge-count';>trajet: $countj</span>";
-            ?>
-        </div>
+## Installation en local
 
-        <div class="trips-grid"> 
-          
-            
-            <!-- Exemple Card 3 -->
-             <div class="trips-grid">
-            <?php
-            require_once 'pdo.php';
-            $user_id = $_SESSION['user_id'];
+1. **Placer le projet** dans le dossier racine de votre serveur web local :
+   - Linux (Apache) : `/var/www/html/CovoitGo`
+   - Windows (XAMPP / Laragon) : `htdocs/CovoitGo` ou `www/CovoitGo`
 
-            $traje = $pdo->query("SELECT * FROM trips")->fetchAll();
-            foreach ($traje as $am):
-            ?>
-                <article class="trip-card">
-                    <div>          x
-                        <div class="trip-top">
-                            <div class="route">
-                                <?= $am['departure_city'] ?> <span class="arrow">▸</span> <?= $am['arrival_city'] ?>
-                            </div>
-                            <div class="price"><?= $am['price'] ?> <span>DH</span></div>
-                        </div>
-                        <div class="trip-meta">
-                            <span class="meta-pill">📅 <?= $am['trip_date'] ?></span>
-                            <span class="meta-pill">🕒 <?= $am['trip_time'] ?></span>
-                            <span class="meta-pill">💺 <?= $am['available_seats'] ?> places</span>
-                        </div>
-                    </div>
-                    <div class="trip-footer">
-                        <div class="driver">
-                            <div class="avatar">P</div>
-                            <div>
-                                <div class="driver-name">Conducteur #<?= $am['driver_id'] ?></div>
-                                <div class="driver-role">Pilote / Conducteur</div>
-                            </div>
-                        </div>
-                        <a href="trip_details.php?id=<?= $am['id'] ?>" class="btn btn-yellow">Réserver</a>
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
-    </main>
+2. **Créer la base de données MySQL** nommée `GO` avec les tables `users`, `trips`, `reservations` et `reviews` (vérifier que la colonne `statuss` de `reservations` est de type `VARCHAR(50)` avec `'en_attente'` par défaut).
 
-    <footer>
-        © 2026 CovoitGo — YouCode Safi | F1 Edition #1
-    </footer>
+3. **Configurer `pdo.php`** avec vos identifiants MySQL locaux (`localhost`, base `GO`, utilisateur et mot de passe).
 
-</body>
-</html>
+4. **Lancer l'application** dans le navigateur :
+   ```text
+   http://localhost/CovoitGo/index.php
+   ```
+
+---
+
+## Remarques techniques
+
+Ce projet a été réalisé avec un code PHP procédural simple et direct (requêtes `PDO->query()`) pour se concentrer sur la logique métier, la gestion des sessions et les relations SQL. Pour une mise en production, il est prévu d'ajouter :
+- Des requêtes préparées (`prepare` / `execute`) pour protéger contre les injections SQL.
+- Le hachage des mots de passe (`password_hash` / `password_verify`).
+- L'échappement des sorties HTML (`htmlspecialchars`).
+
+---
+
+## Auteur
+
+- **Jawad Amsa** — Étudiant en développement web Full Stack (Promotion 2026–2027, cohorte *Los Coders Hermanos*)
+- **École :** YouCode – UM6P, Safi
+- **Formateur :** M. Houssni Ouchad
+- **GitHub :** `amssa360plus-byte`
